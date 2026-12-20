@@ -15,6 +15,48 @@
     { "kind": "folder", "path": "MultiTerminalKit_iOS", "target-membership": [ "MultiTerminalKit_iOS" ] },
     {
       "kind": "group",
+      "path": "../Source",
+      "children": [
+        {
+          "kind": "group",
+          "path": "Data",
+          "children": [
+            {
+              "path": "MITerminalText.swift",
+              "target-membership": [
+                "MultiTermialKit_macOS/compile-sources",
+                "MultiTerminalKit_iOS/compile-sources",
+              ],
+            },
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Frameworks",
+      "children": [
+        {
+          "path": "../../../Library/Frameworks/MultiDataKit.xcframework",
+          "target-membership": [
+            "MultiTermialKit_macOS/frameworks",
+            "MultiTerminalKit_iOS/frameworks",
+          ],
+        }, {
+          "path": "../../../Library/Frameworks/MultiGraphicsKit.xcframework",
+          "target-membership": [
+            "MultiTermialKit_macOS/frameworks",
+            "MultiTerminalKit_iOS/frameworks",
+          ],
+        }, {
+          "path": "../../../Library/Frameworks/MultiUIKit.xcframework",
+          "target-membership": [
+            "MultiTermialKit_macOS/frameworks",
+            "MultiTerminalKit_iOS/frameworks",
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/MultiTerminalKit.framework", "id": "05AD9A4F30D79AE800B247E9", "type": "wrapper.framework", "index": false },
