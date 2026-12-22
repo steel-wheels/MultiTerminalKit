@@ -22,11 +22,12 @@ public class MITerminalLine
         private var mRealLength:        Int
         private var mUnitLength:        Int
 
-        public init(color col: MGFontColor){
+        public init(){
                 mLine           = []
                 mRealLength     = 0
                 mUnitLength     = UnitLength
-                let space  = MIConsoleCharacter.space(color: col)
+                let color  = MGFontColor.defaultColor
+                let space  = MIConsoleCharacter.space(color: color)
                 mLine      = Array(repeating: space, count: mUnitLength)
         }
 
@@ -63,36 +64,8 @@ public class MITerminalText
         private var mFontColor: MGFontColor
 
         public init(){
+                mLines          = [ MITerminalLine()]
                 mFontColor      = MGFontColor.defaultColor
-                mLines          = [ MITerminalLine(color: mFontColor )]
-        }
-
-        public func set(foregroundColor col: MIColor) {
-                if let rgba = colorToRGB(color: col) {
-                        mFontColor.foregroundColor = rgba
-                } else {
-                        NSLog("[Error] Failed to convert RBG color")
-                }
-        }
-
-        public func set(backgroundColor col: MIColor) {
-                if let rgba = colorToRGB(color: col) {
-                        mFontColor.backgroundColor = rgba
-                } else {
-                        NSLog("[Error] Failed to convert RBG color")
-                }
-        }
-
-        private func colorToRGB(color col: MIColor) -> SIMD4<Float>? {
-                if let rgb = col.usingColorSpace(.deviceRGB) {
-                        let r = Float(rgb.redComponent)
-                        let g = Float(rgb.greenComponent)
-                        let b = Float(rgb.blueComponent)
-                        let a = Float(rgb.alphaComponent)
-                        return [r, g, b, a]
-                } else {
-                        return nil
-                }
         }
 }
 
