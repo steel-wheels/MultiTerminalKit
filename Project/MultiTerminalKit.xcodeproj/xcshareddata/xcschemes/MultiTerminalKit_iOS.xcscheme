@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
-   LastUpgradeVersion = "2720"
+   LastUpgradeVersion = "2730"
    version = "1.7">
    <BuildAction
       parallelizeBuildables = "YES"
@@ -15,9 +15,9 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "054FDFCC30D79B7F007FB4C4"
+               BlueprintIdentifier = "0510C9AD30DAC5AC00EF9C06"
                BuildableName = "MultiTerminalKit.framework"
-               ReferencedContainer = "container:MultiTermialKit.xcodeproj">
+               ReferencedContainer = "container:MultiTerminalKit.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -50,9 +50,9 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "054FDFCC30D79B7F007FB4C4"
+            BlueprintIdentifier = "0510C9AD30DAC5AC00EF9C06"
             BuildableName = "MultiTerminalKit.framework"
-            ReferencedContainer = "container:MultiTermialKit.xcodeproj">
+            ReferencedContainer = "container:MultiTerminalKit.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
    </ProfileAction>

@@ -5,10 +5,11 @@
  *   Copyright (C) 2026 Steel Wheels Project
  */
 
+#if os(OSX)
+
 import MultiGraphicsKit
 import Foundation
-
-#if os(OSX)
+import AppKit
 
 open class MITerminalView: MIMetalAtlasView
 {
@@ -18,12 +19,12 @@ open class MITerminalView: MIMetalAtlasView
                 super.setup(frame: frm)
         }
 
-        override var acceptsFirstResponder: Bool {
+        open override var acceptsFirstResponder: Bool {
                 return true
         }
 
-        override func keyDown(with event: NSEvent) {
-                NSLog("Key Down: \(event.keyCode)")
+        open override func keyUp(with event: NSEvent) {
+                NSLog("Key Up: \(event.keyCode)")
                 if let characters = event.characters {
                     print("Characters: \(characters)")
                 }
