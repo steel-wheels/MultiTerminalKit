@@ -55,11 +55,17 @@ open class MITerminalView: MIMetalAtlasView
         }
 
         private func putInput(_ str: String) {
-                NSLog("[view] input: \(str)")
+                if let err = MITerminalEditor.edit(inputType: .normalInput, text: mTerminalText, code: str) {
+                        let errmsg = MIError.errorToString(error: err)
+                        NSLog("[Error] \(errmsg)")
+                }
         }
 
         private func putError(_ str: String) {
-                NSLog("[view] error: \(str)")
+                if let err = MITerminalEditor.edit(inputType: .errorInput, text: mTerminalText, code: str) {
+                        let errmsg = MIError.errorToString(error: err)
+                        NSLog("[Error] \(errmsg)")
+                }
         }
 
         open override func keyUp(with event: NSEvent) {

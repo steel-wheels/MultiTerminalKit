@@ -25,6 +25,12 @@
                 "MultiTerminalKit_macOS/compile-sources",
                 "MultiTerminalKit_iOS/compile-sources",
               ],
+            }, {
+              "path": "MITerminalEditor.swift",
+              "target-membership": [
+                "MultiTerminalKit_macOS/compile-sources",
+                "MultiTerminalKit_iOS/compile-sources",
+              ],
             },
           ],
         }, {
