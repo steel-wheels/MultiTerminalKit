@@ -8,12 +8,43 @@
 #if os(OSX)
 
 import MultiGraphicsKit
+import MultiDataKit
 import Foundation
 import AppKit
 
 open class MITerminalView: MIMetalAtlasView
 {
-        private var     mTerminalText: MITerminalText   = MITerminalText()
+        private var mInputReaderFileHandle     = FileHandle.standardInput
+        private var mErrorReaderFileHandle     = FileHandle.standardInput
+        private var mOutputWriterFileHandle    = FileHandle.standardOutput
+
+        private var mTerminalText              = MITerminalText()
+
+        public var inputReaderFileHandle: FileHandle {
+                get { return mInputReaderFileHandle }
+                set(hdl){
+                        hdl.setReader(reader: self.putInput)
+                        let _ = hdl.enableRawMode()
+                        mInputReaderFileHandle = hdl
+                }
+        }
+
+        public var errorReaderFileHandle: FileHandle {
+                get { return mErrorReaderFileHandle }
+                set(hdl){
+                        hdl.setReader(reader: self.putError)
+                        let _ = hdl.enableRawMode()
+                        mErrorReaderFileHandle = hdl
+                }
+        }
+
+        public var outputWriterFileHandle: FileHandle {
+                get { return mOutputWriterFileHandle }
+                set(hdl){
+                        let _ = hdl.enableRawMode()
+                        mOutputWriterFileHandle = hdl
+                }
+        }
 
         public override func setup(frame frm: CGRect) {
                 super.setup(frame: frm)
@@ -23,11 +54,21 @@ open class MITerminalView: MIMetalAtlasView
                 return true
         }
 
+        private func putInput(_ str: String) {
+                NSLog("[view] input: \(str)")
+        }
+
+        private func putError(_ str: String) {
+                NSLog("[view] error: \(str)")
+        }
+
         open override func keyUp(with event: NSEvent) {
-                NSLog("Key Up: \(event.keyCode)")
-                if let characters = event.characters {
-                    print("Characters: \(characters)")
+                let ecodes = MIEscapeCode.decode(event: event)
+                var etxt: String = ""
+                for code in ecodes {
+                        etxt += code.encode()
                 }
+                mOutputWriterFileHandle.write(string: etxt)
         }
 }
 
