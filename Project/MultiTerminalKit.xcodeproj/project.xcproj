@@ -20,13 +20,25 @@
           "path": "Data",
           "children": [
             {
+              "path": "MITerminalEditor.swift",
+              "target-membership": [
+                "MultiTerminalKit_macOS/compile-sources",
+                "MultiTerminalKit_iOS/compile-sources",
+              ],
+            }, {
               "path": "MITerminalText.swift",
               "target-membership": [
                 "MultiTerminalKit_macOS/compile-sources",
                 "MultiTerminalKit_iOS/compile-sources",
               ],
             }, {
-              "path": "MITerminalEditor.swift",
+              "path": "MIShellText.swift",
+              "target-membership": [
+                "MultiTerminalKit_macOS/compile-sources",
+                "MultiTerminalKit_iOS/compile-sources",
+              ],
+            }, {
+              "path": "MICursesText.swift",
               "target-membership": [
                 "MultiTerminalKit_macOS/compile-sources",
                 "MultiTerminalKit_iOS/compile-sources",

@@ -40,10 +40,3 @@ public class MITerminalEditor
                 return result
         }
 }
-
-extension MITerminalText
-{
-        public func put(string str: String) {
-
-        }
-}

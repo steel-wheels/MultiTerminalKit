@@ -18,7 +18,7 @@ open class MITerminalView: MIMetalAtlasView
         private var mErrorReaderFileHandle     = FileHandle.standardInput
         private var mOutputWriterFileHandle    = FileHandle.standardOutput
 
-        private var mTerminalText              = MITerminalText()
+        private var mTerminalText              = MIShelllText()
 
         public var inputReaderFileHandle: FileHandle {
                 get { return mInputReaderFileHandle }
@@ -48,6 +48,11 @@ open class MITerminalView: MIMetalAtlasView
 
         public override func setup(frame frm: CGRect) {
                 super.setup(frame: frm)
+        }
+
+        open override func contentSizeUpdated(pointSize ptsize: CGSize, pixelSize pxsize: CGSize) {
+                super.contentSizeUpdated(pointSize: ptsize, pixelSize: pxsize)
+                mTerminalText.resize(width: consoleText.width, height: consoleText.height)
         }
 
         open override var acceptsFirstResponder: Bool {
