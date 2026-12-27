@@ -55,13 +55,13 @@ public class MIShelllLine
 
 public class MIShelllText: MITerminalText
 {
-        private var mCursorPosition:    MICursorPosition
-        private var mFontColor:         MGFontColor
+        private var mHorizontalCursorPosition:  Int
+        private var mFontColor:                 MGFontColor
 
         private var mLines:             Array<MIShelllLine>
 
         public var cursorPosition: MICursorPosition { get {
-                return mCursorPosition
+                return MICursorPosition(x: mHorizontalCursorPosition, y: mLines.count - 1)
         }}
         
         public var fontColor: MGFontColor {
@@ -70,13 +70,17 @@ public class MIShelllText: MITerminalText
         }
 
         public init(){
-                mCursorPosition = MICursorPosition()
-                mFontColor      = MGFontColor.defaultColor
-                mLines          = [ MIShelllLine()]
+                mHorizontalCursorPosition       = 0
+                mFontColor                      = MGFontColor.defaultColor
+                mLines                          = [ MIShelllLine()]
         }
 
         public func resize(width newwidth: Int, height newheight: Int) {
                 /* nothing have to do */
+        }
+
+        public func flush(to console: MIConsoleText) {
+
         }
 
         public func put(string str: String) {

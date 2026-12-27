@@ -9,6 +9,7 @@
 
 import MultiGraphicsKit
 import MultiDataKit
+import MetalKit
 import Foundation
 import AppKit
 
@@ -18,7 +19,7 @@ open class MITerminalView: MIMetalAtlasView
         private var mErrorReaderFileHandle     = FileHandle.standardInput
         private var mOutputWriterFileHandle    = FileHandle.standardOutput
 
-        private var mTerminalText              = MIShelllText()
+        private var mTerminalText              = MICursesText(width: 1, height: 1)
 
         public var inputReaderFileHandle: FileHandle {
                 get { return mInputReaderFileHandle }
@@ -53,6 +54,11 @@ open class MITerminalView: MIMetalAtlasView
         open override func contentSizeUpdated(pointSize ptsize: CGSize, pixelSize pxsize: CGSize) {
                 super.contentSizeUpdated(pointSize: ptsize, pixelSize: pxsize)
                 mTerminalText.resize(width: consoleText.width, height: consoleText.height)
+        }
+
+        open override func draw(in view: MTKView) {
+                mTerminalText.flush(to: self.consoleText)
+                super.draw(in: view)
         }
 
         open override var acceptsFirstResponder: Bool {

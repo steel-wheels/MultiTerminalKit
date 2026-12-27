@@ -9,7 +9,7 @@ import MultiDataKit
 import MultiGraphicsKit
 import Foundation
 
-public class MICurseslText: MIConsoleText, MITerminalText
+public class MICursesText: MIConsoleText, MITerminalText
 {
         private var mCursorPosition:    MICursorPosition
         private var mFontColor:         MGFontColor
@@ -29,7 +29,52 @@ public class MICurseslText: MIConsoleText, MITerminalText
                 set(col) { mFontColor = col }
         }
 
+        open override func resize(width newwidth: Int, height newheight: Int) {
+                NSLog("\(#file) resize \(newwidth) x \(newheight)")
+                super.resize(width: newwidth, height: newheight)
+                if mCursorPosition.x > super.width - 1 {
+                        mCursorPosition.x = super.width - 1
+                }
+                if mCursorPosition.y > super.height - 1 {
+                        mCursorPosition.y = super.height - 1
+                }
+        }
+
+        public func flush(to console: MIConsoleText) {
+                let height = min(self.height, console.height)
+                for h in 0..<height {
+                        if let srcline = self.line(at: h), let dstline = console.line(at: h) {
+                                dstline.put(line: srcline)
+                        } else {
+                                NSLog("\(#file) Can not happen")
+                        }
+                }
+                //NSLog("src dump: \(self.toString())")
+                //NSLog("dst dump: \(console.toString())")
+        }
+
         public func put(string str: String) {
+                for c in str {
+                        let x = mCursorPosition.x
+                        let y = mCursorPosition.y
+                        if c.isNewline {
+                                let nexty = y + 1
+                                if nexty < self.height {
+                                        mCursorPosition.x =  0
+                                        mCursorPosition.y += 1
+                                } else {
+                                        break
+                                }
+                        } else {
+                                super.put(row: y, column: x, character: c, color: mFontColor)
+                                let nextx = x + 1
+                                if nextx < self.width {
+                                        mCursorPosition.x += 1
+                                } else {
+                                        break
+                                }
+                        }
+                }
         }
 
 }

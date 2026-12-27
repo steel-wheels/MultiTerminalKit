@@ -12,8 +12,13 @@ import Foundation
 public struct MICursorPosition {
         public var x:   Int
         public var y:   Int
+
         public init() {
                 x = 0 ; y = 0
+        }
+
+        public init(x: Int, y: Int){
+                self.x = x ; self.y = y ;
         }
 }
 
@@ -23,6 +28,7 @@ public protocol MITerminalText
         var fontColor: MGFontColor { get set }
 
         func resize(width newwidth:Int, height newheight: Int)
+        func flush(to console: MIConsoleText)
         func put(string str: String)
 }
 

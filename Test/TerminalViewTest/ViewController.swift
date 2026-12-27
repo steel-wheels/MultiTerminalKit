@@ -29,11 +29,21 @@ class ViewController: NSViewController
                 let _ = mErrorPipe.fileHandleForWriting.enableRawMode()
                 let _ = mOutputPipe.fileHandleForReading.enableRawMode()
 
-                mOutputPipe.fileHandleForReading.setReader(reader: self.putInput)
+                mOutputPipe.fileHandleForReading.setReader(reader: self.receiveInput)
+        }
+
+        private func receiveInput(_ str: String) {
+                NSLog("[main] input: \(str)")
+                putInput(str)
         }
 
         private func putInput(_ str: String) {
-                NSLog("[main] input: \(str)")
+                let ecode: MIEscapeCode = .string(str)
+                mInputPipe.fileHandleForWriting.write(string: ecode.encode())
+        }
+
+        private func putError(_ str: String) {
+                mErrorPipe.fileHandleForWriting.write(string: str)
         }
 
         override var representedObject: Any? {
