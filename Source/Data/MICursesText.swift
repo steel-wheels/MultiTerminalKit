@@ -55,25 +55,34 @@ public class MICursesText: MIConsoleText, MITerminalText
 
         public func put(string str: String) {
                 for c in str {
-                        let x = mCursorPosition.x
-                        let y = mCursorPosition.y
                         if c.isNewline {
-                                let nexty = y + 1
-                                if nexty < self.height {
-                                        mCursorPosition.x =  0
-                                        mCursorPosition.y += 1
-                                } else {
+                                if !moveToNextLine() {
                                         break
                                 }
                         } else {
+                                let x = mCursorPosition.x
+                                let y = mCursorPosition.y
                                 super.put(row: y, column: x, character: c, color: mFontColor)
                                 let nextx = x + 1
                                 if nextx < self.width {
                                         mCursorPosition.x += 1
                                 } else {
-                                        break
+                                        if !moveToNextLine() {
+                                                break
+                                        }
                                 }
                         }
+                }
+        }
+
+        private func moveToNextLine() -> Bool {
+                let nexty = mCursorPosition.y + 1
+                if nexty < self.height {
+                        mCursorPosition.x = 0
+                        mCursorPosition.y = nexty
+                        return true
+                } else {
+                        return false
                 }
         }
 
