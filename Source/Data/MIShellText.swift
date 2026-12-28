@@ -9,47 +9,26 @@ import MultiDataKit
 import MultiGraphicsKit
 import Foundation
 
-public class MIShelllLine
+public class MIShellLine
 {
-        private let UnitLength          = 80
-
         private var mLine:              Array<MIConsoleCharacter>
-        private var mRealLength:        Int
-        private var mUnitLength:        Int
 
         public init(){
                 mLine           = []
-                mRealLength     = 0
-                mUnitLength     = UnitLength
-                let color  = MGFontColor.defaultColor
-                let space  = MIConsoleCharacter.space(color: color)
-                mLine      = Array(repeating: space, count: mUnitLength)
         }
 
-        public func append(characters c: MIConsoleCharacter, color col: MGFontColor) {
-                resize(length: mRealLength + 1, color: col)
-                mLine[mRealLength] = c
-                mRealLength += 1
-        }
+        public var width: Int { get { return mLine.count }}
 
-        private func resize(length newlen: Int, color col: MGFontColor) {
-                let nextunitlen = calcUnitLength(length: newlen > 0 ? newlen : 1)
-                if mUnitLength < nextunitlen {
-                        // increase the size
-                        let space = MIConsoleCharacter.space(color: col)
-                        let diff  = nextunitlen - mUnitLength
-                        mLine.append(contentsOf: repeatElement(space, count: diff))
-                } else if mUnitLength > nextunitlen {
-                        // decrease the size
-                        let diff = mUnitLength - nextunitlen
-                        mLine.removeLast(diff)
+        public func insert(characters str: Array<MIConsoleCharacter>, at pos: Int, color col: MGFontColor) {
+                if pos < mLine.count {
+                        mLine.insert(contentsOf: str, at: pos)
+                } else {
+                        NSLog("[Error] \(#file) Failed to insert")
                 }
-                mUnitLength = nextunitlen
         }
 
-        private func calcUnitLength(length newlen: Int) -> Int {
-                let newunits: Int = (newlen + UnitLength - 1) / UnitLength
-                return newunits * UnitLength
+        public func device(by size: Int) -> Array<Array<MIConsoleCharacter>> {
+                return mLine.chunked(by: size)
         }
 }
 
@@ -58,7 +37,7 @@ public class MIShelllText: MITerminalText
         private var mHorizontalCursorPosition:  Int
         private var mFontColor:                 MGFontColor
 
-        private var mLines:             Array<MIShelllLine>
+        private var mLines:             Array<MIShellLine>
 
         public var cursorPosition: MICursorPosition { get {
                 return MICursorPosition(x: mHorizontalCursorPosition, y: mLines.count - 1)
@@ -72,17 +51,52 @@ public class MIShelllText: MITerminalText
         public init(){
                 mHorizontalCursorPosition       = 0
                 mFontColor                      = MGFontColor.defaultColor
-                mLines                          = [ MIShelllLine()]
+                mLines                          = [ MIShellLine()]
         }
 
         public func resize(width newwidth: Int, height newheight: Int) {
                 /* nothing have to do */
         }
 
-        public func flush(to console: MIConsoleText) {
-
+        public func currentLine() -> MIShellLine {
+                return mLines[mLines.count - 1] // select last line
         }
 
         public func put(string str: String) {
+                var chars: Array<MIConsoleCharacter> = []
+                for c in str {
+                        chars.append(MIConsoleCharacter(character: c, color: mFontColor))
+                }
+                let curline = currentLine()
+                curline.insert(characters: chars, at: mHorizontalCursorPosition, color: mFontColor)
+        }
+
+        public func flush(to console: MIConsoleText) {
+                /* Split current text */
+                let width  = console.width
+                let height = console.height
+                var lines: Array<Array<MIConsoleCharacter>> = []
+                for i in (0..<mLines.count).reversed() {
+                        // add to head
+                        let sublines = mLines[i].device(by: width)
+                        lines.insert(contentsOf: sublines, at: 0)
+                        // check size
+                        if lines.count >= height {
+                                break
+                        }
+                }
+                if lines.count > height {
+                        lines.removeFirst(lines.count - height)
+                }
+                /* copy to buffer */
+                for i in 0..<lines.count {
+                        console.put(y: i, characters: lines[i])
+                }
+        }
+
+        private func rowCount(of line: MIShellLine, in console: MIConsoleText) -> Int {
+                let conswidth = console.width
+                let linewidth = line.width
+                return (conswidth + linewidth - 1) / linewidth
         }
 }

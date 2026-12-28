@@ -62,7 +62,7 @@ public class MICursesText: MIConsoleText, MITerminalText
                         } else {
                                 let x = mCursorPosition.x
                                 let y = mCursorPosition.y
-                                super.put(row: y, column: x, character: c, color: mFontColor)
+                                super.put(x: x, y: y, character: c, color: mFontColor)
                                 let nextx = x + 1
                                 if nextx < self.width {
                                         mCursorPosition.x += 1

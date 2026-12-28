@@ -34,6 +34,13 @@ public class MITerminalEditor
                 switch ecode {
                 case .string(let str):
                         dsttxt.put(string: str)
+                case .key(let key):
+                        switch key {
+                        case .carriageReturn:
+                                dsttxt.put(string: "\n")
+                        default:
+                                result = MIError.parseError(message: "Unsupported key: \(key.description)", line: 0)
+                        }
                 default:
                         result = MIError.parseError(message: "Unsupported code", line: 0)
                 }
