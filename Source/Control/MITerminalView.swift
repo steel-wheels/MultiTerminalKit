@@ -19,7 +19,8 @@ open class MITerminalView: MIMetalAtlasView
         private var mErrorReaderFileHandle     = FileHandle.standardInput
         private var mOutputWriterFileHandle    = FileHandle.standardOutput
 
-        private var mTerminalText              = MICursesText(width: 1, height: 1)
+        //private var mTerminalText              = MICursesText(width: 1, height: 1)
+        private var mTerminalText              = MIShelllText()
 
         public var inputReaderFileHandle: FileHandle {
                 get { return mInputReaderFileHandle }

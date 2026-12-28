@@ -19,12 +19,19 @@ public class MIShellLine
 
         public var width: Int { get { return mLine.count }}
 
-        public func insert(characters str: Array<MIConsoleCharacter>, at pos: Int, color col: MGFontColor) {
+        public func insert(characters str: Array<MIConsoleCharacter>, at pos: Int, color col: MGFontColor) -> Int {
+                let result: Int
                 if pos < mLine.count {
                         mLine.insert(contentsOf: str, at: pos)
+                        result = pos + str.count
+                } else if pos == mLine.count {
+                        mLine.append(contentsOf: str)
+                        result = pos + str.count
                 } else {
-                        NSLog("[Error] \(#file) Failed to insert")
+                        NSLog("[Error] \(#file) Failed to insert: \(pos) != \(mLine.count)")
+                        result = 0
                 }
+                return result
         }
 
         public func device(by size: Int) -> Array<Array<MIConsoleCharacter>> {
@@ -65,10 +72,31 @@ public class MIShelllText: MITerminalText
         public func put(string str: String) {
                 var chars: Array<MIConsoleCharacter> = []
                 for c in str {
-                        chars.append(MIConsoleCharacter(character: c, color: mFontColor))
+                        if c.isNewline {
+                                if chars.count > 0 {
+                                        appendLine(characters: chars)
+                                }
+                                appendNewline()
+                                chars = []
+                        } else {
+                                chars.append(MIConsoleCharacter(character: c, color: mFontColor))
+                        }
                 }
+                if chars.count > 0 {
+                        appendLine(characters: chars)
+                }
+        }
+
+        private func appendLine(characters chars: Array<MIConsoleCharacter>) {
                 let curline = currentLine()
-                curline.insert(characters: chars, at: mHorizontalCursorPosition, color: mFontColor)
+                mHorizontalCursorPosition = curline.insert(characters: chars,
+                                                           at: mHorizontalCursorPosition,
+                                                           color: mFontColor)
+        }
+
+        private func appendNewline() {
+                mLines.append(MIShellLine())
+                mHorizontalCursorPosition = 0
         }
 
         public func flush(to console: MIConsoleText) {
