@@ -55,6 +55,12 @@
                 "MultiTerminalKit_macOS/compile-sources",
                 "MultiTerminalKit_iOS/compile-sources",
               ],
+            }, {
+              "path": "MICursor.swift",
+              "target-membership": [
+                "MultiTerminalKit_macOS/compile-sources",
+                "MultiTerminalKit_iOS/compile-sources",
+              ],
             },
           ],
         },

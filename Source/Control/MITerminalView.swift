@@ -22,6 +22,8 @@ open class MITerminalView: MIMetalAtlasView
         //private var mTerminalText              = MICursesText(width: 1, height: 1)
         private var mTerminalText              = MIShelllText()
 
+        private var mCursor                    = MICursor()
+
         public var inputReaderFileHandle: FileHandle {
                 get { return mInputReaderFileHandle }
                 set(hdl){
@@ -48,8 +50,17 @@ open class MITerminalView: MIMetalAtlasView
                 }
         }
 
+        public var cursorEnable: Bool {
+                get     { return mCursor.enable }
+                set(en) { mCursor.enable = en }
+        }
+
         public override func setup(frame frm: CGRect) {
                 super.setup(frame: frm)
+        }
+
+        public var cursorPosition: MICursorPosition {
+                get { return mTerminalText.cursorPosition }
         }
 
         open override func contentSizeUpdated(pointSize ptsize: CGSize, pixelSize pxsize: CGSize) {
@@ -59,6 +70,7 @@ open class MITerminalView: MIMetalAtlasView
 
         open override func draw(in view: MTKView) {
                 mTerminalText.flush(to: self.consoleText)
+                mCursor.set(position: self.cursorPosition, in: self.consoleText)
                 super.draw(in: view)
         }
 

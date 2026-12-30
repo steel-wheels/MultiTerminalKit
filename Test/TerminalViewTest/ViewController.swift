@@ -30,6 +30,8 @@ class ViewController: NSViewController
                 let _ = mOutputPipe.fileHandleForReading.enableRawMode()
 
                 mOutputPipe.fileHandleForReading.setReader(reader: self.receiveInput)
+
+                mTerminalView.cursorEnable = true
         }
 
         private func receiveInput(_ str: String) {
