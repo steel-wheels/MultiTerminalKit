@@ -11,62 +11,106 @@ import Foundation
 
 public class MIShellLine
 {
-        private var mLine:              Array<MIConsoleCharacter>
-
-        public init(){
-                mLine           = []
+        public struct LinePosition {
+                public var startLine            : Int
+                public var lineCount            : Int
+                public init(startLine start: Int, lineCount cnt: Int) {
+                        self.startLine          = start
+                        self.lineCount          = cnt
+                }
         }
 
-        public var width: Int { get { return mLine.count }}
+        private var mLine:              Array<MIConsoleCharacter>
+        private var mStartLine:         Int
 
-        public func insert(characters str: Array<MIConsoleCharacter>, at pos: Int, color col: MGFontColor) -> Int {
-                let result: Int
+        public init(line: Array<MIConsoleCharacter>) {
+                self.mLine              = line
+                self.mStartLine         = 0
+        }
+
+        public var startLine: Int {
+                get       { return mStartLine }
+                set(line) { mStartLine = line }
+        }
+
+        private func lineCount(width: Int) -> Int {
+                return (mLine.count + width - 1) / width
+        }
+
+        public func linePosition(width: Int) -> LinePosition {
+                let linecount = lineCount(width: width)
+                return LinePosition(startLine: mStartLine, lineCount: linecount)
+        }
+
+        public func insert(characters str: Array<MIConsoleCharacter>, at pos: Int, color col: MGFontColor) {
                 if pos < mLine.count {
                         mLine.insert(contentsOf: str, at: pos)
-                        result = pos + str.count
                 } else if pos == mLine.count {
                         mLine.append(contentsOf: str)
-                        result = pos + str.count
                 } else {
                         NSLog("[Error] \(#file) Failed to insert: \(pos) != \(mLine.count)")
-                        result = 0
                 }
-                return result
         }
 
-        public func device(by size: Int) -> Array<Array<MIConsoleCharacter>> {
+        public func devide(by size: Int) -> Array<Array<MIConsoleCharacter>> {
                 return mLine.chunked(by: size)
         }
 }
 
 public class MIShelllText: MITerminalText
 {
-        private var mHorizontalCursorPosition:  Int
+        public struct TextPosition {
+                public var lineIndex            : Int
+                public var startLine            : Int
+                public var lineCount            : Int
+
+                public init(lineIndex: Int, startLine: Int, lineCount: Int){
+                        self.lineIndex       = lineIndex
+                        self.startLine       = startLine
+                        self.lineCount       = lineCount
+                }
+        }
+
+        enum Alignment {
+                case alignToBottom
+        }
+
+        private var mAlignment:                 Alignment
         private var mFontColor:                 MGFontColor
+        private var mLines:                     Array<MIShellLine>
+        private var mVisibleWidth:              Int
+        private var mVisibleHeight:             Int
+        private var mVisiblePosition:           TextPosition
 
-        private var mLines:             Array<MIShellLine>
+        public init(){
+                mAlignment              = .alignToBottom
+                mFontColor              = MGFontColor.defaultColor
+                mLines                  = []
+                mVisibleWidth           = 1
+                mVisibleHeight          = 1
+                mVisiblePosition        = TextPosition(lineIndex: 0, startLine: 0, lineCount: 0)
+        }
 
-        public var cursorPosition: MICursorPosition { get {
-                return MICursorPosition(x: mHorizontalCursorPosition, y: mLines.count - 1)
-        }}
-        
         public var fontColor: MGFontColor {
                 get      { return mFontColor }
                 set(col) { mFontColor = col }
         }
 
-        public init(){
-                mHorizontalCursorPosition       = 0
-                mFontColor                      = MGFontColor.defaultColor
-                mLines                          = [ MIShellLine()]
-        }
+        public var visibleCursorPosition: MICursorPosition { get {
+                return MICursorPosition(x: 0, y: 0)
+        }}
 
         public func resize(width newwidth: Int, height newheight: Int) {
-                /* nothing have to do */
-        }
-
-        public func currentLine() -> MIShellLine {
-                return mLines[mLines.count - 1] // select last line
+                mVisibleWidth   = newwidth
+                mVisibleHeight  = newheight
+                var topline = 0
+                for i in 0..<mLines.count {
+                        let line = mLines[i]
+                        line.startLine = topline
+                        let pos  = line.linePosition(width: mVisibleWidth)
+                        topline += pos.lineCount
+                }
+                mVisiblePosition = visibleTextPosition()
         }
 
         public func put(string str: String) {
@@ -76,7 +120,6 @@ public class MIShelllText: MITerminalText
                                 if chars.count > 0 {
                                         appendLine(characters: chars)
                                 }
-                                appendNewline()
                                 chars = []
                         } else {
                                 chars.append(MIConsoleCharacter(character: c, color: mFontColor))
@@ -85,46 +128,43 @@ public class MIShelllText: MITerminalText
                 if chars.count > 0 {
                         appendLine(characters: chars)
                 }
+                mVisiblePosition = visibleTextPosition()
         }
 
         private func appendLine(characters chars: Array<MIConsoleCharacter>) {
-                let curline = currentLine()
-                mHorizontalCursorPosition = curline.insert(characters: chars,
-                                                           at: mHorizontalCursorPosition,
-                                                           color: mFontColor)
+                let topnum: Int
+                if let last = mLines.last {
+                        let pos = last.linePosition(width: mVisibleWidth)
+                        topnum = pos.startLine + pos.lineCount
+                } else {
+                        topnum = 0
+                }
+                let newline = MIShellLine(line: chars)
+                newline.startLine = topnum
+                mLines.append(newline)
         }
 
-        private func appendNewline() {
-                mLines.append(MIShellLine())
-                mHorizontalCursorPosition = 0
+        private func visibleTextPosition() -> TextPosition {
+                var resultpos: TextPosition = TextPosition(lineIndex: 0, startLine: 0, lineCount: 0)
+                switch mAlignment {
+                case .alignToBottom:
+                        var height: Int = mVisibleHeight
+                        for i in (0..<mLines.count).reversed() {
+                                let line = mLines[i]
+                                let pos  = line.linePosition(width: mVisibleWidth)
+                                if height >= pos.lineCount {
+                                        height -= pos.lineCount
+                                } else {
+                                        resultpos = TextPosition(lineIndex: i, startLine: pos.startLine, lineCount: pos.lineCount)
+                                        break
+                                }
+                        }
+                }
+                return resultpos
         }
 
         public func flush(to console: MIConsoleText) {
-                /* Split current text */
-                let width  = console.width
-                let height = console.height
-                var lines: Array<Array<MIConsoleCharacter>> = []
-                for i in (0..<mLines.count).reversed() {
-                        // add to head
-                        let sublines = mLines[i].device(by: width)
-                        lines.insert(contentsOf: sublines, at: 0)
-                        // check size
-                        if lines.count >= height {
-                                break
-                        }
-                }
-                if lines.count > height {
-                        lines.removeFirst(lines.count - height)
-                }
-                /* copy to buffer */
-                for i in 0..<lines.count {
-                        console.put(y: i, characters: lines[i])
-                }
-        }
-
-        private func rowCount(of line: MIShellLine, in console: MIConsoleText) -> Int {
-                let conswidth = console.width
-                let linewidth = line.width
-                return (conswidth + linewidth - 1) / linewidth
         }
 }
+
+

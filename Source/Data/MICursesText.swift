@@ -53,6 +53,10 @@ public class MICursesText: MIConsoleText, MITerminalText
                 //NSLog("dst dump: \(console.toString())")
         }
 
+        public var visibleCursorPosition: MICursorPosition { get {
+                return mCursorPosition
+        }}
+
         public func put(string str: String) {
                 for c in str {
                         if c.isNewline {

@@ -31,7 +31,6 @@ public class MICursor
         public func set(position pos: MICursorPosition, in console: MIConsoleText) {
                 if mEnable {
                         if mActiveCount >= WAIT_COUNT {
-                                NSLog("switch")
                                 mIsHilighted =  !mIsHilighted
                                 mActiveCount = 0
                         } else {
@@ -50,7 +49,8 @@ public class MICursor
 
         private func reverce(char c: MIConsoleCharacter) -> MIConsoleCharacter {
                 let col  = c.color
-                let rcol = MGFontColor(foregroundColor: col.backgroundColor, backgroundColor: col.foregroundColor)
+                //let rcol = MGFontColor(foregroundColor: col.backgroundColor, backgroundColor: col.foregroundColor)
+                let rcol = MGFontColor(foregroundColor: col.backgroundColor, backgroundColor: MGColor.blue.rgba)
                 return MIConsoleCharacter(character: c.character.character, color: rcol)
         }
 }

@@ -24,7 +24,8 @@ public struct MICursorPosition {
 
 public protocol MITerminalText
 {
-        var cursorPosition: MICursorPosition { get }
+        /* cursor position in the screen*/
+        var visibleCursorPosition: MICursorPosition { get }
         var fontColor: MGFontColor { get set }
 
         func resize(width newwidth:Int, height newheight: Int)
